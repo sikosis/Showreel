@@ -27,6 +27,7 @@ void PrintUsage(const char* programName) {
 		"  --bottom-dwell SECONDS  Pause after scrolling (0-30)\n"
 		"  --font-size POINTS      Presentation font size (10-28)\n"
 		"  --monitor               Watch changed project files\n"
+		"  --include-logs          Present .log files instead of ignoring them\n"
 		"  --close                 Close Showreel when playback finishes\n"
 		"  -h, --help              Show this help\n",
 		programName);
@@ -121,6 +122,7 @@ int main(int argc, char** argv) {
 	options.scrollLinesPerSecond = 8;
 	options.bottomDwellSeconds = 5.0f;
 	options.fontSize = 16;
+	options.ignoreLogFiles = true;
 	options.closeShowreel = false;
 	options.monitorMode = false;
 
@@ -140,6 +142,10 @@ int main(int argc, char** argv) {
 		}
 		if (strcmp(argument, "--monitor") == 0) {
 			options.monitorMode = true;
+			continue;
+		}
+		if (strcmp(argument, "--include-logs") == 0) {
+			options.ignoreLogFiles = false;
 			continue;
 		}
 

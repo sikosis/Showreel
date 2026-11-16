@@ -38,6 +38,7 @@ namespace {
 	const uint32 kStopPlayback = 'stpp';
 	const uint32 kPlaybackTick = 'ptck';
 	const uint32 kTimingChanged = 'tmch';
+	const uint32 kIgnoreLogFilesChanged = 'ilfc';
 	const uint32 kMonitorModeChanged = 'mmch';
 	const uint32 kMonitorTick = 'mntk';
 	const uint32 kShowAbout = 'sabt';
@@ -77,7 +78,7 @@ namespace {
 }
 
 
-ShowreelWindow::ShowreelWindow() : BWindow(BRect(5, 28, 730, 470), "ShowReel v0.5", B_TITLED_WINDOW,	B_AUTO_UPDATE_SIZE_LIMITS),
+ShowreelWindow::ShowreelWindow() : BWindow(BRect(5, 28, 730, 470), "ShowReel v0.51", B_TITLED_WINDOW,	B_AUTO_UPDATE_SIZE_LIMITS),
 	fFolderPanel(NULL),
 	fFolderPathView(NULL),
 	fPlaylistView(NULL),
@@ -87,6 +88,7 @@ ShowreelWindow::ShowreelWindow() : BWindow(BRect(5, 28, 730, 470), "ShowReel v0.
 	fNextButton(NULL),
 	fStopButton(NULL),
 	fCloseShowreelCheckBox(NULL),
+	fIgnoreLogFilesCheckBox(NULL),
 	fMonitorModeCheckBox(NULL),
 	fPlaybackStatusView(NULL),
 	fTopDwellSlider(NULL),
@@ -132,6 +134,9 @@ ShowreelWindow::ShowreelWindow() : BWindow(BRect(5, 28, 730, 470), "ShowReel v0.
 		10, 28, B_HORIZONTAL);
 	fFontSizeSlider->SetValue(kDefaultFontSize);
 	fCloseShowreelCheckBox = new BCheckBox("close showreel", "Close ShowReel when Finished", NULL);
+	fIgnoreLogFilesCheckBox = new BCheckBox("ignore log files",
+		"Ignore Log Files", new BMessage(kIgnoreLogFilesChanged));
+	fIgnoreLogFilesCheckBox->SetValue(B_CONTROL_ON);
 	fMonitorModeCheckBox = new BCheckBox("monitor mode", "Monitor Mode",
 		new BMessage(kMonitorModeChanged));
 	fMonitorModeCheckBox->SetEnabled(false);
@@ -145,6 +150,7 @@ ShowreelWindow::ShowreelWindow() : BWindow(BRect(5, 28, 730, 470), "ShowReel v0.
 	controls->AddChild(fScrollSpeedSlider);
 	controls->AddChild(fBottomDwellSlider);
 	controls->AddChild(fFontSizeSlider);
+	controls->AddChild(fIgnoreLogFilesCheckBox);
 	controls->AddChild(fMonitorModeCheckBox);
 	controls->AddChild(fCloseShowreelCheckBox);
 	controls->AddChild(fPlayButton);
@@ -223,6 +229,9 @@ void ShowreelWindow::MessageReceived(BMessage* message) {
 		case kTimingChanged:
 			UpdateTimingLabels();
 			break;
+		case kIgnoreLogFilesChanged:
+			IgnoreLogFilesChanged();
+			break;
 		case kMonitorModeChanged:
 			MonitorModeChanged();
 			break;
@@ -257,6 +266,13 @@ void ShowreelWindow::SetCloseWhenFinished(bool closeWhenFinished) {
 void ShowreelWindow::SetFontSize(int32 fontSize) {
 	fFontSizeSlider->SetValue(fontSize);
 	UpdateTimingLabels();
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
+
+
+void ShowreelWindow::SetIgnoreLogFiles(bool ignoreLogFiles) {
+	fIgnoreLogFilesCheckBox->SetValue(ignoreLogFiles
+		? B_CONTROL_ON : B_CONTROL_OFF);
 }
 //---------------------------------------------------------------------------------------------------------------------------------//
 
@@ -382,6 +398,16 @@ int32 ShowreelWindow::IndexOfFile(const char* path) const {
 	}
 
 	return -1;
+}
+//---------------------------------------------------------------------------------------------------------------------------------//
+
+
+void ShowreelWindow::IgnoreLogFilesChanged() {
+	if (fProjectFolderPath.IsEmpty())
+		return;
+
+	BString projectFolder(fProjectFolderPath);
+	PopulatePlaylist(projectFolder.String());
 }
 //---------------------------------------------------------------------------------------------------------------------------------//
 
@@ -549,7 +575,8 @@ void ShowreelWindow::PopulatePlaylist(const char* folderPath) {
 	fProjectFolderPath = "";
 
 	SourceFileDiscovery discovery;
-	status_t status = discovery.Discover(folderPath, fPlaylistFiles);
+	status_t status = discovery.Discover(folderPath, fPlaylistFiles,
+		fIgnoreLogFilesCheckBox->Value() == B_CONTROL_ON);
 	if (status != B_OK) {
 		BString folderLabel(folderPath);
 		folderLabel << " (could not read folder)";
@@ -708,7 +735,8 @@ bigtime_t ShowreelWindow::TopDwell() const {
 void ShowreelWindow::UpdateMonitoredFiles(bool queueChanges) {
 	SourceFileDiscovery discovery;
 	std::vector<DiscoveredFile> files;
-	if (discovery.Discover(fProjectFolderPath.String(), files) != B_OK)
+	if (discovery.Discover(fProjectFolderPath.String(), files,
+		fIgnoreLogFilesCheckBox->Value() == B_CONTROL_ON) != B_OK)
 		return;
 
 	std::map<std::string, MonitoredFileState> currentFiles;

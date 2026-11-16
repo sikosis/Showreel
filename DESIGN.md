@@ -86,6 +86,7 @@ One small native window (Haiku Interface Kit) with a playlist on the left and th
 | Dwell at bottom (s) | 5 | 0 to 30 | Pause on the last lines |
 | Presentation font (pt) | 16 | 10 to 28 | Temporary Globe font size |
 | Monitor mode | off | on or off | Present changed files after a five-second delay |
+| Ignore log files | on | on or off | Show `.log` files greyed out and skip them |
 | File filter | text and source | editable list | Which files join the playlist |
 | Loop | off | on or off | Restart after the last file |
 | Globe window | maximised | maximised or as is | Whether to resize Globe for the show |

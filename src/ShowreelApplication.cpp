@@ -78,6 +78,7 @@ void ShowreelApplication::ReadyToRun() {
 	fWindow = new ShowreelWindow();
 	fWindow->SetTiming(fOptions.topDwellSeconds, fOptions.scrollLinesPerSecond, fOptions.bottomDwellSeconds);
 	fWindow->SetFontSize(fOptions.fontSize);
+	fWindow->SetIgnoreLogFiles(fOptions.ignoreLogFiles);
 	fWindow->SetCloseWhenFinished(fOptions.closeShowreel);
 	if (!fOptions.projectFolder.IsEmpty())
 		fWindow->SetProjectFolder(fOptions.projectFolder.String());

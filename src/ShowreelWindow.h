@@ -34,6 +34,7 @@ public:
 	bool QuitRequested() override;
 	void SetCloseWhenFinished(bool closeWhenFinished);
 	void SetFontSize(int32 fontSize);
+	void SetIgnoreLogFiles(bool ignoreLogFiles);
 	void SetMonitorMode(bool monitorMode);
 	void SetProjectFolder(const char* folderPath);
 	void SetTiming(float topDwellSeconds, int32 scrollLinesPerSecond,
@@ -64,6 +65,7 @@ private:
 	void FinishPlayback();
 	void HandlePlaybackError(const char* operation, status_t status);
 	int32 IndexOfFile(const char* path) const;
+	void IgnoreLogFilesChanged();
 	void MonitorModeChanged();
 	void MonitorTick();
 	void OpenSelectedFile();
@@ -93,6 +95,7 @@ private:
 	BButton* fNextButton;
 	BButton* fStopButton;
 	BCheckBox* fCloseShowreelCheckBox;
+	BCheckBox* fIgnoreLogFilesCheckBox;
 	BCheckBox* fMonitorModeCheckBox;
 	BStringView* fPlaybackStatusView;
 	BSlider* fTopDwellSlider;

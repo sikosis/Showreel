@@ -1,7 +1,7 @@
 <h1 align="center">showreel</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.5-f5a623" alt="Version v0.5">
+  <img src="https://img.shields.io/badge/version-v0.51-f5a623" alt="Version v0.51">
   <img src="https://img.shields.io/badge/platform-Haiku-ffcc00" alt="Platform: Haiku">
   <img src="https://img.shields.io/badge/C%2B%2B-17-00599c" alt="C++17">
 </p>
@@ -25,6 +25,9 @@ Untitled window. Pressing Escape during playback stops the slideshow, closes
 its Globe document and returns to ShowReel. Showreel opens near the top-left of
 the screen.
 
+Log files remain visible in the playlist but are greyed out and skipped by
+default. Clear **Ignore Log Files** to include them in playback and monitoring.
+
 ## Command-line automation
 
 Every playback setting can be supplied when launching Showreel. A project may
@@ -37,6 +40,7 @@ Showreel --play --top-dwell 5 --scroll-speed 8 --bottom-dwell 5 --font-size 16 \
 
 Run `Showreel --help` for the accepted ranges and all options. Without command-
 line arguments, Showreel retains the same interactive defaults.
+Use `--include-logs` to clear the default log-file filter for an automated run.
 
 Monitor mode can also be started from the command line:
 

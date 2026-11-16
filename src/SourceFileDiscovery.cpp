@@ -50,18 +50,18 @@ namespace {
 
 
 status_t SourceFileDiscovery::Discover(const char* folderPath,
-	std::vector<DiscoveredFile>& files) const {
+	std::vector<DiscoveredFile>& files, bool ignoreLogFiles) const {
 	files.clear();
 	if (folderPath == NULL || folderPath[0] == '\0')
 		return B_BAD_VALUE;
 
-	return DiscoverDirectory(folderPath, files);
+	return DiscoverDirectory(folderPath, files, ignoreLogFiles);
 }
 //---------------------------------------------------------------------------------------------------------------------------------//
 
 
 status_t SourceFileDiscovery::DiscoverDirectory(const char* folderPath,
-	std::vector<DiscoveredFile>& files) const {
+	std::vector<DiscoveredFile>& files, bool ignoreLogFiles) const {
 	BDirectory directory(folderPath);
 	status_t status = directory.InitCheck();
 	if (status != B_OK)
@@ -89,11 +89,13 @@ status_t SourceFileDiscovery::DiscoverDirectory(const char* folderPath,
 	for (const DirectoryEntry& candidate : entries) {
 		if (candidate.isDirectory) {
 			if (!IsExcludedDirectory(candidate.name.String()))
-				DiscoverDirectory(candidate.path.String(), files);
+				DiscoverDirectory(candidate.path.String(), files,
+					ignoreLogFiles);
 		} else if (IsSourceFile(candidate.path.String(), candidate.name.String())) {
 			DiscoveredFile file;
 			file.path = candidate.path;
-			file.skipped = ShouldSkipFile(candidate.name.String());
+			file.skipped = ShouldSkipFile(candidate.name.String(),
+				ignoreLogFiles);
 			files.push_back(file);
 		}
 	}
@@ -134,7 +136,7 @@ bool SourceFileDiscovery::IsSourceFile(const char* path, const char* name) const
 	static const char* const extensions[] = {
 		".bash", ".c", ".cc", ".command", ".cpp", ".css", ".cxx",
 		".fish", ".h", ".hh", ".hpp", ".html", ".java", ".js",
-		".json", ".markdown", ".md", ".pl", ".py", ".rb", ".rdef",
+		".json", ".log", ".markdown", ".md", ".pl", ".py", ".rb", ".rdef",
 		".recipe", ".sh", ".ts", ".txt", ".xml", ".yaml", ".yml",
 		".zsh"
 	};
@@ -149,9 +151,13 @@ bool SourceFileDiscovery::IsSourceFile(const char* path, const char* name) const
 //---------------------------------------------------------------------------------------------------------------------------------//
 
 
-bool SourceFileDiscovery::ShouldSkipFile(const char* name) const {
+bool SourceFileDiscovery::ShouldSkipFile(const char* name,
+	bool ignoreLogFiles) const {
 	BString fileName(name);
 	fileName.ToLower();
+	if (ignoreLogFiles && fileName.EndsWith(".log"))
+		return true;
+
 	static const char* const skippedExtensions[] = {
 		".bash", ".command", ".fish", ".md", ".markdown", ".pl", ".py",
 		".rb", ".sh", ".zsh"

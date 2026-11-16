@@ -16,6 +16,7 @@ struct ShowreelOptions {
 	int32 scrollLinesPerSecond;
 	float bottomDwellSeconds;
 	int32 fontSize;
+	bool ignoreLogFiles;
 	bool closeShowreel;
 	bool monitorMode;
 };
