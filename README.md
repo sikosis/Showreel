@@ -1,7 +1,7 @@
 <h1 align="center">showreel</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.51-f5a623" alt="Version v0.51">
+  <img src="https://img.shields.io/badge/version-v0.52-f5a623" alt="Version v0.52">
   <img src="https://img.shields.io/badge/platform-Haiku-ffcc00" alt="Platform: Haiku">
   <img src="https://img.shields.io/badge/C%2B%2B-17-00599c" alt="C++17">
 </p>
@@ -71,12 +71,13 @@ On Haiku with the development tools installed:
 ```sh
 make
 make install
-make package
+make hpkg
 ```
 
 The build uses Haiku's standard `makefile-engine`. `make install` installs to
 `/boot/home/config/non-packaged/apps` by default; override `INSTALL_DIR` to use
-another location. `make package` creates a versioned `.hpkg` in the repository
-root. `make clean` removes the build, package staging directory and generated
+another location. `make hpkg` creates a versioned `.hpkg` in the repository
+root; `make package` remains available as an equivalent target. `make clean`
+removes the build, package staging directory and generated
 package. The Tracker and Globe scripting spike in the design must also be run
 on Haiku before playback automation is implemented.

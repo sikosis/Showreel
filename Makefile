@@ -15,7 +15,7 @@ WARNINGS = ALL
 CXXFLAGS += -std=c++17
 LOCALES =
 
-VERSION = 0.51
+VERSION = 0.52
 PACKAGE_REVISION = 1
 INSTALL_DIR ?= /boot/home/config/non-packaged/apps
 PACKAGE_BUILD_DIR = package-build
@@ -26,13 +26,15 @@ TRACKER_ADDON_NAME = Open in ShowReel
 
 include /boot/system/develop/etc/makefile-engine
 
-.PHONY: package package-clean
+.PHONY: hpkg package package-clean
 
 install::
 	mkdir -p "$(TRACKER_ADDONS_DIR)"
 	copyattr --data -- "$(TARGET)" "$(TRACKER_ADDONS_DIR)/$(TRACKER_ADDON_NAME)"
 
 package: $(PACKAGE_FILE)
+
+hpkg: package
 
 $(PACKAGE_FILE): $(TARGET) packaging/PackageInfo.in packaging/Copyrighted
 	rm -rf "$(PACKAGE_BUILD_DIR)"
@@ -49,6 +51,7 @@ $(PACKAGE_FILE): $(TARGET) packaging/PackageInfo.in packaging/Copyrighted
 		packaging/PackageInfo.in > "$(PACKAGE_BUILD_DIR)/.PackageInfo"
 	rm -f "$@"
 	package create -C "$(PACKAGE_BUILD_DIR)" "$(abspath $@)"
+	@[ -f "/boot/home/config/non-packaged/bin/umami" ] && /boot/home/config/non-packaged/bin/umami publish $(PACKAGE_FILE)
 
 package-clean:
 	rm -rf "$(PACKAGE_BUILD_DIR)" "$(PACKAGE_FILE)"
