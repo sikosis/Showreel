@@ -84,6 +84,8 @@ void ShowreelApplication::ReadyToRun() {
 		fWindow->SetProjectFolder(fOptions.projectFolder.String());
 	fWindow->SetMonitorMode(fOptions.monitorMode);
 	fWindow->Show();
+	if (fOptions.monitorMode)
+		fWindow->Minimize(true);
 	if (fOptions.play && !fOptions.monitorMode)
 		fWindow->PostMessage(ShowreelWindow::kStartPlayback);
 }

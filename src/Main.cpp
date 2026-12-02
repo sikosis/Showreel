@@ -26,7 +26,7 @@ void PrintUsage(const char* programName) {
 		"  --scroll-speed LINES    Scroll speed in lines/second (2-40)\n"
 		"  --bottom-dwell SECONDS  Pause after scrolling (0-30)\n"
 		"  --font-size POINTS      Presentation font size (10-28)\n"
-		"  --monitor               Watch changed project files\n"
+		"  --monitor               Watch changed project files and start minimised\n"
 		"  --include-logs          Present .log files instead of ignoring them\n"
 		"  --close                 Close Showreel when playback finishes\n"
 		"  -h, --help              Show this help\n",
